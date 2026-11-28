@@ -1,0 +1,3077 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MISI LABIRIN SI KECIL - Petualangan Kiko Mencari Jalan Pulang</title>
+  <!-- Font ramah anak dengan fallback aman jika offline -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & VARIABEL WARNA (TEMA APE KARDUS & HUTAN CERIA)
+       ========================================================================== */
+    :root {
+      --bg-sky: #dff6ff;
+      --bg-meadow: #c7f0bd;
+      --cardboard-light: #f4dfb6;
+      --cardboard-base: #e2be84;
+      --cardboard-dark: #b9894b;
+      --cardboard-edge: #8d612c;
+      --forest-dark: #2d6a4f;
+      --forest-mid: #40916c;
+      --leaf-green: #52b788;
+      --leaf-light: #95d5b2;
+      --carrot-orange: #ff7b00;
+      --carrot-dark: #d95d00;
+      --sun-yellow: #ffd166;
+      --sun-dark: #e5a922;
+      --berry-red: #ef476f;
+      --berry-dark: #c42b50;
+      --sky-blue: #3a86ff;
+      --sky-dark: #2264cc;
+      --cream-paper: #fffdf7;
+      --text-dark: #3b2818;
+      --text-muted: #6e5239;
+      --shadow-soft: 0 10px 25px rgba(59, 40, 24, 0.15);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: 'Fredoka', 'Nunito', 'Comic Sans MS', sans-serif;
+      color: var(--text-dark);
+      background: linear-gradient(180deg, #bceeff 0%, #e4f9d4 55%, #b8e994 100%);
+      overflow-x: hidden;
+    }
+
+    /* Tekstur Pola Kardus / Kertas Kerajinan Tangan */
+    .cardboard-panel {
+      background-color: var(--cardboard-light);
+      background-image:
+        repeating-linear-gradient(
+          45deg,
+          rgba(185, 137, 75, 0.06) 0px,
+          rgba(185, 137, 75, 0.06) 4px,
+          transparent 4px,
+          transparent 10px
+        );
+      border: 4px solid var(--cardboard-dark);
+      border-bottom-width: 8px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .cream-card {
+      background: var(--cream-paper);
+      border: 3px solid var(--cardboard-base);
+      border-bottom-width: 6px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 6px 14px rgba(59, 40, 24, 0.08);
+    }
+
+    /* ==========================================================================
+       2. TOMBOL TAKTIL RAMAH ANAK (3D CRAFT BUTTONS)
+       ========================================================================== */
+    .btn {
+      font-family: inherit;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
+      position: relative;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.04);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #6ede8a 0%, #40b865 100%);
+      color: #ffffff;
+      border: 3px solid #267d41;
+      border-bottom-width: 7px;
+      text-shadow: 0 2px 0 #267d41;
+    }
+
+    .btn-orange {
+      background: linear-gradient(180deg, #ff9e2c 0%, #ff7b00 100%);
+      color: #ffffff;
+      border: 3px solid #b84e00;
+      border-bottom-width: 7px;
+      text-shadow: 0 2px 0 #b84e00;
+    }
+
+    .btn-yellow {
+      background: linear-gradient(180deg, #ffe082 0%, #ffca28 100%);
+      color: #4a3000;
+      border: 3px solid #c79100;
+      border-bottom-width: 7px;
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #64b5f6 0%, #2196f3 100%);
+      color: #ffffff;
+      border: 3px solid #0d5ca8;
+      border-bottom-width: 7px;
+      text-shadow: 0 2px 0 #0d5ca8;
+    }
+
+    .btn-red {
+      background: linear-gradient(180deg, #ff758f 0%, #ef476f 100%);
+      color: #ffffff;
+      border: 3px solid #a81c3e;
+      border-bottom-width: 7px;
+      text-shadow: 0 2px 0 #a81c3e;
+    }
+
+    .btn-wood {
+      background: linear-gradient(180deg, #f3d5a5 0%, #d9ad6c 100%);
+      color: var(--text-dark);
+      border: 3px solid var(--cardboard-edge);
+      border-bottom-width: 6px;
+    }
+
+    .btn-icon-sm {
+      padding: 8px 12px;
+      font-size: 0.95rem;
+      border-radius: 14px;
+    }
+
+    /* ==========================================================================
+       3. BACKGROUND HUTAN ANIMATIF & TRANSISI HALAMAN
+       ========================================================================== */
+    .forest-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 50px;
+      animation: floatCloud linear infinite;
+    }
+
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .cloud-1 { width: 130px; height: 42px; top: 8%; left: -150px; animation-duration: 38s; }
+    .cloud-1::before { width: 60px; height: 60px; top: -28px; left: 20px; }
+    .cloud-1::after { width: 45px; height: 45px; top: -18px; left: 65px; }
+
+    .cloud-2 { width: 160px; height: 50px; top: 18%; left: -180px; animation-duration: 52s; animation-delay: 10s; }
+    .cloud-2::before { width: 70px; height: 70px; top: -32px; left: 25px; }
+    .cloud-2::after { width: 55px; height: 55px; top: -20px; left: 80px; }
+
+    @keyframes floatCloud {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(100vw + 350px)); }
+    }
+
+    .hills-footer {
+      position: absolute;
+      bottom: -20px;
+      left: -5%;
+      width: 110%;
+      height: 160px;
+      background: #74c69d;
+      border-radius: 50% 50% 0 0;
+      border-top: 6px solid #52b788;
+    }
+
+    .hills-footer::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 65%;
+      height: 130px;
+      background: #52b788;
+      border-radius: 60% 40% 0 0;
+    }
+
+    .screen {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 100vh;
+      display: none;
+      flex-direction: column;
+      padding: 14px;
+      animation: screenEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes screenEnter {
+      from { opacity: 0; transform: scale(0.96) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Top Floating Controls (Audio & Fullscreen) */
+    .top-utility-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto 10px auto;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .utility-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .volume-control-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 253, 247, 0.9);
+      padding: 5px 12px;
+      border-radius: 14px;
+      border: 2px solid var(--cardboard-dark);
+    }
+
+    .volume-control-wrap input[type="range"] {
+      width: 75px;
+      accent-color: var(--carrot-orange);
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       4. HALAMAN UTAMA (HOME SCREEN)
+       ========================================================================== */
+    .home-container {
+      max-width: 940px;
+      width: 100%;
+      margin: auto;
+      padding: 22px 20px 26px 20px;
+      text-align: center;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .badge-paud {
+      display: inline-block;
+      background: linear-gradient(135deg, #2d6a4f 0%, #1b4332 100%);
+      color: #fff;
+      padding: 7px 20px;
+      border-radius: 50px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 0 #122b20;
+      border: 2px solid #95d5b2;
+    }
+
+    .home-hero-header {
+      width: 100%;
+      max-width: 780px;
+      background: linear-gradient(180deg, rgba(255, 253, 247, 0.94) 0%, rgba(255, 244, 214, 0.94) 100%);
+      border: 3px solid var(--cardboard-dark);
+      border-bottom-width: 6px;
+      border-radius: 24px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 18px rgba(59, 40, 24, 0.1);
+      position: relative;
+    }
+
+    .main-title {
+      font-size: clamp(2rem, 5.2vw, 3.35rem);
+      font-weight: 900;
+      color: #e60000;
+      background: none;
+      -webkit-background-clip: initial;
+      -webkit-text-fill-color: #e60000;
+      filter: none;
+      text-shadow: 0 3px 0 rgba(120, 0, 0, 0.25);
+      line-height: 1.12;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .sub-title {
+      font-size: clamp(1.12rem, 2.8vw, 1.55rem);
+      font-weight: 800;
+      color: var(--carrot-dark);
+      text-shadow: 0 2px 0 #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .home-tagline {
+      display: inline-block;
+      background: linear-gradient(135deg, #fff3b0 0%, #ffe082 100%);
+      border: 2.5px dashed #c79100;
+      padding: 7px 18px;
+      border-radius: 50px;
+      font-size: clamp(0.95rem, 2.2vw, 1.08rem);
+      font-weight: 800;
+      color: #4a3000;
+      box-shadow: 0 3px 0 rgba(199, 145, 0, 0.25);
+    }
+
+    .hero-mascot-wrap {
+      width: clamp(190px, 32vw, 255px);
+      height: clamp(190px, 32vw, 255px);
+      margin: 4px auto 20px auto;
+      padding: 10px;
+      background: radial-gradient(circle, #ffffff 45%, #ffe8a3 100%);
+      border-radius: 36px;
+      border: 5px solid var(--cardboard-dark);
+      border-bottom-width: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 24px rgba(59, 40, 24, 0.18);
+      animation: gentleBounce 2.8s ease-in-out infinite;
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .hero-mascot-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 24px;
+    }
+
+    .hero-mascot-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 20px;
+    }
+
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .home-actions-primary {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      width: 100%;
+    }
+
+    .badge-paud {
+      display: inline-block;
+      background: var(--forest-dark);
+      color: #fff;
+      padding: 6px 18px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 0 #1b4332;
+    }
+
+    .hero-mascot-wrap {
+      width: 140px;
+      height: 140px;
+      margin: 0 auto 10px auto;
+      background: radial-gradient(circle, #fff9e6 40%, #ffe082 100%);
+      border-radius: 50%;
+      border: 5px solid var(--cardboard-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 0 var(--cardboard-edge);
+      animation: gentleBounce 2.6s ease-in-out infinite;
+    }
+
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .main-title {
+      font-size: clamp(1.9rem, 5vw, 3.2rem);
+      font-weight: 900;
+      color: var(--forest-dark);
+      text-shadow: 0 3px 0 #ffffff, 0 6px 0 rgba(59, 40, 24, 0.15);
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .sub-title {
+      font-size: clamp(1.1rem, 2.8vw, 1.55rem);
+      font-weight: 700;
+      color: var(--carrot-dark);
+      margin-bottom: 12px;
+    }
+
+    .home-tagline {
+      display: inline-block;
+      background: #fff8e7;
+      border: 2px dashed var(--cardboard-dark);
+      padding: 8px 20px;
+      border-radius: 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 22px;
+    }
+
+    .home-actions-primary {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .home-actions-primary .btn {
+      font-size: 1.25rem;
+      padding: 16px 30px;
+      min-width: 230px;
+    }
+
+    .home-actions-secondary {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .home-actions-secondary .btn {
+      font-size: 1rem;
+      padding: 11px 20px;
+    }
+
+    .creator-credit {
+      margin-top: 18px;
+      padding: 7px 20px;
+      background: rgba(255, 253, 247, 0.92);
+      border: 2px solid var(--cardboard-dark);
+      border-bottom-width: 4px;
+      border-radius: 50px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      letter-spacing: 0.3px;
+      box-shadow: 0 3px 8px rgba(59, 40, 24, 0.08);
+    }
+
+    /* ==========================================================================
+       5. HALAMAN PILIH LEVEL (LEVEL SELECTION)
+       ========================================================================== */
+    .levels-wrapper {
+      max-width: 1120px;
+      width: 100%;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      color: var(--forest-dark);
+      text-shadow: 0 2px 0 #fff;
+    }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .level-card {
+      background: var(--cream-paper);
+      border-radius: var(--radius-lg);
+      border: 4px solid var(--cardboard-dark);
+      border-bottom-width: 9px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .level-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .level-card.lvl-easy { border-color: #2d6a4f; background: linear-gradient(180deg, #f3fff8 0%, #e1f7eb 100%); }
+    .level-card.lvl-medium { border-color: #d95d00; background: linear-gradient(180deg, #fffaf0 0%, #ffedd5 100%); }
+    .level-card.lvl-hard { border-color: #9b2226; background: linear-gradient(180deg, #fff5f7 0%, #ffe3e8 100%); }
+
+    .level-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 50px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #fff;
+      margin-bottom: 10px;
+      align-self: flex-start;
+    }
+
+    .lvl-easy .level-badge { background: #40916c; }
+    .lvl-medium .level-badge { background: #ff7b00; }
+    .lvl-hard .level-badge { background: #ef476f; }
+
+    .level-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+      color: var(--text-dark);
+    }
+
+    .level-card p {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .level-features {
+      list-style: none;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .level-features li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .level-stars-display {
+      font-size: 1.3rem;
+      margin-bottom: 12px;
+      background: rgba(255,255,255,0.75);
+      padding: 6px 12px;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       6. AREA PERMAINAN UTAMA (GAMEPLAY LAYOUT & ADAPTIVE GRID)
+       ========================================================================== */
+    .game-header {
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto 10px auto;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .game-title-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .level-pill {
+      padding: 6px 14px;
+      border-radius: 50px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #fff;
+      background: var(--forest-dark);
+    }
+
+    /* Status & Progress Pills */
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--cream-paper);
+      border: 2px solid var(--cardboard-dark);
+      border-bottom-width: 4px;
+      border-radius: 14px;
+      padding: 5px 12px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Main Workspace: Desktop/Tablet Landscape = Side by Side */
+    .game-workspace {
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    /* Tema Visual Khusus Tiap Level di Area Bermain */
+    .game-workspace.theme-easy .board-container {
+      background: linear-gradient(135deg, #d8f3dc 0%, #b7e4c7 100%);
+      border-color: #2d6a4f;
+    }
+    .game-workspace.theme-medium .board-container {
+      background: linear-gradient(135deg, #ffedd8 0%, #f3d5b5 100%);
+      border-color: #bc6c25;
+    }
+    .game-workspace.theme-hard .board-container {
+      background: linear-gradient(135deg, #fde2e4 0%, #fad2e1 100%);
+      border-color: #9b2226;
+    }
+
+    /* ==========================================================================
+       7. PAPAN LABIRIN KARDUS (MAZE BOARD)
+       ========================================================================== */
+    .board-container {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 360px;
+    }
+
+    /* Progress Bar Menuju Rumah */
+    .home-progress-wrap {
+      width: 100%;
+      max-width: 520px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.85);
+      padding: 6px 12px;
+      border-radius: 50px;
+      border: 2px solid var(--cardboard-dark);
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 14px;
+      background: #e9ecef;
+      border-radius: 50px;
+      overflow: hidden;
+      border: 2px solid #ced4da;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, #52b788, #ffd166, #ff7b00);
+      border-radius: 50px;
+      transition: width 0.35s ease;
+    }
+
+    /* Bingkai Kardus Fisik */
+    .cardboard-frame {
+      background: #c89656;
+      padding: 12px;
+      border-radius: 22px;
+      border: 5px solid #7f4f24;
+      box-shadow:
+        inset 0 0 18px rgba(88, 47, 14, 0.35),
+        0 12px 24px rgba(59, 40, 24, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* Label sudut APE fisik seperti papan kardus guru */
+    .ape-corner-tag {
+      position: absolute;
+      top: -12px;
+      left: 18px;
+      background: #ffd166;
+      color: #4a3000;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 8px;
+      border: 2px solid #8d612c;
+      transform: rotate(-2deg);
+      z-index: 5;
+    }
+
+    .maze-grid {
+      display: grid;
+      gap: 4px;
+      background: #8d612c;
+      padding: 6px;
+      border-radius: 14px;
+      position: relative;
+    }
+
+    .maze-cell {
+      width: var(--cell-size, 64px);
+      height: var(--cell-size, 64px);
+      border-radius: 12px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.25s ease, transform 0.2s ease;
+    }
+
+    /* Tipe Kotak Labirin */
+    .cell-path {
+      background: #fdf6e3;
+      box-shadow: inset 0 -4px 0 #e6d5b8;
+    }
+
+    .cell-start {
+      background: #d8f3dc;
+      box-shadow: inset 0 -4px 0 #95d5b2;
+    }
+
+    .cell-wall {
+      background: #52796f;
+      box-shadow: inset 0 -5px 0 #354f52;
+    }
+
+    .cell-rock {
+      background: #fdf6e3;
+      box-shadow: inset 0 -4px 0 #e6d5b8;
+    }
+
+    .cell-home {
+      background: #ffe8d6;
+      box-shadow: inset 0 -4px 0 #ffcdb2;
+    }
+
+    /* Highlight Hint / Bantuan */
+    .cell-hint {
+      background: #fff3b0 !important;
+      box-shadow: 0 0 0 4px #ffca28, inset 0 0 12px #ffe066 !important;
+      animation: hintPulse 1s infinite alternate;
+    }
+
+    @keyframes hintPulse {
+      from { transform: scale(0.96); }
+      to { transform: scale(1.03); }
+    }
+
+    .hint-arrow-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(var(--cell-size, 64px) * 0.55);
+      color: #ff7b00;
+      font-weight: 900;
+      z-index: 4;
+      pointer-events: none;
+      animation: bounceArrow 0.7s infinite alternate;
+    }
+
+    @keyframes bounceArrow {
+      from { transform: scale(0.9); }
+      to { transform: scale(1.18); }
+    }
+
+    /* Karakter Kiko Pion */
+    .kiko-pawn {
+      position: absolute;
+      width: var(--cell-size, 64px);
+      height: var(--cell-size, 64px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      filter: drop-shadow(0 5px 4px rgba(0,0,0,0.28));
+    }
+
+    .kiko-inner {
+      width: 88%;
+      height: 88%;
+      transition: transform 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .kiko-inner img,
+    .victory-kiko img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .kiko-hop {
+      animation: kikoHopAnim 0.3s ease;
+    }
+
+    @keyframes kikoHopAnim {
+      0% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.18, 0.9) translateY(-12px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    .kiko-bump {
+      animation: kikoBumpAnim 0.35s ease;
+    }
+
+    @keyframes kikoBumpAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px) rotate(-8deg); }
+      50% { transform: translateX(8px) rotate(8deg); }
+      75% { transform: translateX(-5px); }
+    }
+
+    /* Item di dalam kotak (Wortel, Batu, Pohon, Rumah) */
+    .cell-item-svg {
+      width: 84%;
+      height: 84%;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cell-item-svg img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .carrot-float {
+      animation: carrotBob 2s ease-in-out infinite;
+    }
+
+    @keyframes carrotBob {
+      0%, 100% { transform: translateY(0) rotate(-6deg); }
+      50% { transform: translateY(-4px) rotate(6deg); }
+    }
+
+    /* ==========================================================================
+       8. PANEL KONTROL KANAN (TANTANGAN, NARASI, KARTU ARAH, AKSI)
+       ========================================================================== */
+    .control-deck {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      justify-content: space-between;
+    }
+
+    /* Kartu Tantangan */
+    .challenge-card {
+      background: linear-gradient(135deg, #fff9db 0%, #ffe8a3 100%);
+      border: 3px solid #d99b26;
+      border-bottom-width: 6px;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .challenge-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: #ff7b00;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 0 #b84e00;
+    }
+
+    .challenge-text h4 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #9c5a00;
+    }
+
+    .challenge-text p {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    /* Balon Narasi / Feedback Ramah Anak */
+    .speech-bubble {
+      background: #ffffff;
+      border: 3px solid var(--sky-blue);
+      border-bottom-width: 6px;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 58px;
+    }
+
+    .speech-avatar {
+      font-size: 1.8rem;
+      flex-shrink: 0;
+    }
+
+    .speech-message {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1d3557;
+      line-height: 1.3;
+    }
+
+    /* Panel Urutan Kartu Arah (Untuk Level Sedang & Sulit, serta Preview di Mudah) */
+    .sequence-panel {
+      background: #fffdf7;
+      border: 3px dashed var(--cardboard-dark);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .sequence-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .sequence-slots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-height: 46px;
+      align-items: center;
+      background: #f4ebd9;
+      padding: 6px;
+      border-radius: 12px;
+    }
+
+    .seq-chip {
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+      animation: popIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .seq-chip.active-step {
+      outline: 3px solid #ffd166;
+      transform: scale(1.1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.5); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .sequence-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .sequence-actions .btn {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+
+    /* Kartu Arah Interaktif Besar */
+    .direction-cards-box {
+      padding: 12px;
+    }
+
+    .direction-cards-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .dpad-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    .dir-card {
+      border-radius: 18px;
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: 3px solid rgba(0,0,0,0.25);
+      border-bottom-width: 7px;
+      color: #fff;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      min-height: 76px;
+    }
+
+    .dir-card:active:not(:disabled) {
+      transform: translateY(4px);
+    }
+
+    .dir-card:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .dir-card .arrow-big {
+      font-size: 1.7rem;
+      line-height: 1;
+    }
+
+    .card-up {
+      grid-column: 2;
+      background: linear-gradient(180deg, #52b788 0%, #2d6a4f 100%);
+      border-color: #1b4332;
+    }
+
+    .card-left {
+      grid-column: 1;
+      grid-row: 2;
+      background: linear-gradient(180deg, #4cc9f0 0%, #3a86ff 100%);
+      border-color: #1d4ed8;
+    }
+
+    .card-down {
+      grid-column: 2;
+      grid-row: 2;
+      background: linear-gradient(180deg, #ff9e00 0%, #ff6d00 100%);
+      border-color: #9e3f00;
+    }
+
+    .card-right {
+      grid-column: 3;
+      grid-row: 2;
+      background: linear-gradient(180deg, #f72585 0%, #b5179e 100%);
+      border-color: #7209b7;
+    }
+
+    /* Tombol Bantu, Reset, Petunjuk */
+    .helper-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .helper-bar .btn {
+      padding: 11px 8px;
+      font-size: 0.92rem;
+    }
+
+    /* ==========================================================================
+       9. MODAL / DIALOG (KEMENANGAN, PANDUAN, PAUSE, & INFO PEDAGOGIS)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 24, 14, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      position: relative;
+      animation: popModal 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-box.modal-wide {
+      max-width: 960px;
+    }
+
+    @keyframes popModal {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px dashed var(--cardboard-dark);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.5rem;
+      color: var(--forest-dark);
+    }
+
+    /* Modal Kemenangan */
+    .victory-content {
+      text-align: center;
+    }
+
+    .victory-kiko {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 10px auto;
+      animation: victoryJump 0.7s infinite alternate;
+    }
+
+    @keyframes victoryJump {
+      from { transform: translateY(0) scale(1); }
+      to { transform: translateY(-16px) scale(1.06); }
+    }
+
+    .victory-stars {
+      font-size: 2.6rem;
+      margin: 10px 0;
+      letter-spacing: 6px;
+    }
+
+    .victory-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0 20px 0;
+    }
+
+    .v-stat-box {
+      background: #fff;
+      border: 3px solid var(--cardboard-base);
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .v-stat-box span {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .v-stat-box strong {
+      font-size: 1.4rem;
+      color: var(--forest-dark);
+    }
+
+    .victory-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Panduan Anak 9 Langkah */
+    .kid-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px;
+    }
+
+    .kid-step-item {
+      background: #fff;
+      border: 2px solid var(--cardboard-base);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--carrot-orange);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 800;
+    }
+
+    /* Tab Menu Informasi Media / Pedagogis */
+    .pedagogy-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--cardboard-dark);
+      background: #fff;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      color: var(--text-dark);
+    }
+
+    .tab-btn.active {
+      background: var(--forest-dark);
+      color: #fff;
+      border-color: #1b4332;
+    }
+
+    .tab-pane {
+      display: none;
+      background: #fff;
+      border: 2px solid var(--cardboard-base);
+      border-radius: 16px;
+      padding: 16px;
+      line-height: 1.55;
+      font-size: 0.96rem;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .tab-pane h3 {
+      color: var(--forest-dark);
+      margin-bottom: 8px;
+      font-size: 1.15rem;
+      border-bottom: 2px solid #e9ecef;
+      padding-bottom: 4px;
+    }
+
+    .tab-pane h4 {
+      color: var(--carrot-dark);
+      margin: 12px 0 4px 0;
+      font-size: 1rem;
+    }
+
+    .info-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .info-card-item {
+      background: #fdfaf2;
+      border: 2px solid #e6d5b8;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .info-card-item strong {
+      color: var(--forest-dark);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Confetti Layer */
+    .confetti-piece {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      top: -20px;
+      z-index: 200;
+      pointer-events: none;
+      border-radius: 3px;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+      }
+    }
+
+    /* ==========================================================================
+       10. RESPONSIVE DESIGN (TABLET, HP LANDSCAPE, HP PORTRAIT)
+       ========================================================================== */
+    /* Tablet & Layar Sedang */
+    @media (max-width: 1024px) {
+      .game-workspace {
+        grid-template-columns: 1.1fr 1fr;
+        gap: 12px;
+      }
+    }
+
+    /* HP Landscape (Layar Pendek Melebar) */
+    @media (max-height: 540px) and (orientation: landscape) {
+      .screen {
+        padding: 8px;
+      }
+      .top-utility-bar, .game-header {
+        margin-bottom: 6px;
+        padding: 4px 10px;
+      }
+      .game-workspace {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .board-container {
+        padding: 8px;
+        min-height: auto;
+      }
+      .home-progress-wrap {
+        display: none;
+      }
+      .control-deck {
+        gap: 6px;
+      }
+      .challenge-card, .speech-bubble, .direction-cards-box {
+        padding: 8px 10px;
+      }
+      .dir-card {
+        min-height: 54px;
+        padding: 6px 4px;
+        font-size: 0.82rem;
+      }
+      .dir-card .arrow-big {
+        font-size: 1.3rem;
+      }
+    }
+
+    /* HP Portrait (Susun Vertikal: Labirin Atas, Kontrol Bawah) */
+    @media (max-width: 768px) and (orientation: portrait) {
+      .screen {
+        padding: 10px;
+      }
+      .game-header {
+        padding: 8px 10px;
+      }
+      .game-workspace {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .board-container {
+        min-height: auto;
+        padding: 12px 8px;
+      }
+      .dpad-cards-grid {
+        max-width: 100%;
+        gap: 8px;
+      }
+      .dir-card {
+        min-height: 74px;
+        font-size: 0.9rem;
+      }
+      .helper-bar .btn {
+        padding: 12px 6px;
+        font-size: 0.88rem;
+      }
+      .victory-stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Hutan Animatif -->
+  <div class="forest-bg" aria-hidden="true">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="hills-footer"></div>
+  </div>
+
+  <!-- ========================================================================
+       HALAMAN 1: MENU UTAMA (HOME SCREEN)
+       ======================================================================== -->
+  <section id="screen-home" class="screen active">
+    <div class="top-utility-bar">
+      <div class="utility-group">
+        <button id="btn-audio-home" class="btn btn-yellow btn-icon-sm" onclick="soundManager.toggleMute()" title="Suara & Musik">
+          🔊 Musik: ON
+        </button>
+        <div class="volume-control-wrap" title="Atur Volume Musik">
+          <span>🎵</span>
+          <input type="range" id="volume-slider-home" min="0" max="100" value="45" oninput="soundManager.setVolume(this.value)">
+        </div>
+      </div>
+      <div class="utility-group">
+        <button class="btn btn-blue btn-icon-sm btn-fullscreen-toggle" onclick="toggleFullScreen()">
+          ⛶ FULLSCREEN
+        </button>
+      </div>
+    </div>
+
+    <div class="home-container cardboard-panel">
+      <div class="badge-paud">MEDIA PERMAINAN PERKEMBANGAN ANAK USIA DINI (PAUD/TK 4–6 TAHUN)</div>
+
+      <div class="home-hero-header">
+        <h1 class="main-title">MISI LABIRIN SI KECIL</h1>
+        <div class="sub-title">Petualangan Kiko Mencari Jalan Pulang</div>
+        <div class="home-tagline">🐰 "Bantu Kiko menemukan jalan pulang ke rumahnya yang hangat!" 🏡</div>
+      </div>
+
+      <div class="hero-mascot-wrap" id="home-kiko-logo">
+        <!-- Ilustrasi Kelinci Halaman Awal diisi otomatis oleh JS -->
+      </div>
+
+      <div class="home-actions-primary">
+        <button class="btn btn-green" onclick="startGameDirectly()">
+          ▶ MULAI PETUALANGAN
+        </button>
+        <button class="btn btn-orange" onclick="showScreen('screen-levels')">
+          🗺️ PILIH LEVEL
+        </button>
+      </div>
+
+      <div class="home-actions-secondary">
+        <button class="btn btn-yellow" onclick="openModal('modal-howto')">
+          📖 PETUNJUK BERMAIN
+        </button>
+        <button class="btn btn-wood" onclick="openModal('modal-pedagogy')">
+          🎓 INFORMASI MEDIA & PANDUAN GURU
+        </button>
+      </div>
+
+      <div class="creator-credit">
+        ✨ Karya : Asep Aldi Sunandar
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       HALAMAN 2: PILIH LEVEL PERMAINAN
+       ======================================================================== -->
+  <section id="screen-levels" class="screen">
+    <div class="top-utility-bar">
+      <button class="btn btn-wood btn-icon-sm" onclick="showScreen('screen-home')">
+        🏠 KEMBALI KE MENU
+      </button>
+      <div class="utility-group">
+        <button id="btn-audio-levels" class="btn btn-yellow btn-icon-sm" onclick="soundManager.toggleMute()">
+          🔊 Musik: ON
+        </button>
+        <button class="btn btn-blue btn-icon-sm btn-fullscreen-toggle" onclick="toggleFullScreen()">
+          ⛶ FULLSCREEN
+        </button>
+      </div>
+    </div>
+
+    <div class="levels-wrapper cardboard-panel">
+      <div class="section-header">
+        <h2>🗺️ PILIH LEVEL PETUALANGAN KIKO</h2>
+        <p style="font-weight: 700; color: var(--text-muted);">Setiap level melatih kemampuan berpikir dan arah yang berbeda!</p>
+      </div>
+
+      <div class="levels-grid">
+        <!-- LEVEL 1: MUDAH -->
+        <div class="level-card lvl-easy">
+          <div>
+            <span class="level-badge">LEVEL 1 • FASE PENGENALAN</span>
+            <h3>🌱 LEVEL MUDAH</h3>
+            <p>Jalur pendek dan jelas. Cocok untuk mengenal arah maju, mundur, kiri, dan kanan.</p>
+            <ul class="level-features">
+              <li>✅ Papan labirin 5×5 sederhana</li>
+              <li>✅ Kartu arah dijalankan <strong>satu per satu</strong></li>
+              <li>✅ Petunjuk visual & bantuan aktif</li>
+              <li>🎯 Fokus: Arah dasar & koordinasi mata-tangan</li>
+            </ul>
+          </div>
+          <div>
+            <div class="level-stars-display" id="stars-lvl-0">Bintang: ☆☆☆</div>
+            <button class="btn btn-green" style="width: 100%; padding: 14px;" onclick="selectLevel(0)">
+              ▶ MAIN LEVEL MUDAH
+            </button>
+          </div>
+        </div>
+
+        <!-- LEVEL 2: SEDANG -->
+        <div class="level-card lvl-medium">
+          <div>
+            <span class="level-badge">LEVEL 2 • PERENCANAAN URUTAN</span>
+            <h3>🥕 LEVEL SEDANG</h3>
+            <p>Labirin bercabang dengan batu & pohon. Kumpulkan 2 wortel sebelum pulang!</p>
+            <ul class="level-features">
+              <li>✅ Papan labirin 6×6 dengan persimpangan</li>
+              <li>✅ Susun <strong>2–4 kartu arah</strong> lalu jalankan</li>
+              <li>✅ Misi mengumpulkan 2 wortel segar</li>
+              <li>🎯 Fokus: Perencanaan, urutan & konsentrasi</li>
+            </ul>
+          </div>
+          <div>
+            <div class="level-stars-display" id="stars-lvl-1">Bintang: ☆☆☆</div>
+            <button class="btn btn-orange" style="width: 100%; padding: 14px;" onclick="selectLevel(1)">
+              ▶ MAIN LEVEL SEDANG
+            </button>
+          </div>
+        </div>
+
+        <!-- LEVEL 3: SULIT -->
+        <div class="level-card lvl-hard">
+          <div>
+            <span class="level-badge">LEVEL 3 • ALGORITMA & STRATEGI</span>
+            <h3>🏆 LEVEL SULIT</h3>
+            <p>Labirin hutan penuh tantangan! Susun langkah perjalanan Kiko secara berurutan.</p>
+            <ul class="level-features">
+              <li>✅ Papan labirin 7×7 jalur alternatif</li>
+              <li>✅ Susun <strong>banyak kartu instruksi</strong> sekaligus</li>
+              <li>✅ Kumpulkan 3 wortel & perbaiki langkah salah</li>
+              <li>🎯 Fokus: Algoritma sederhana & debugging</li>
+            </ul>
+          </div>
+          <div>
+            <div class="level-stars-display" id="stars-lvl-2">Bintang: ☆☆☆</div>
+            <button class="btn btn-red" style="width: 100%; padding: 14px;" onclick="selectLevel(2)">
+              ▶ MAIN LEVEL SULIT
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       HALAMAN 3: AREA PERMAINAN UTAMA (GAMEPLAY)
+       ======================================================================== -->
+  <section id="screen-game" class="screen">
+    <!-- Header Permainan -->
+    <header class="game-header cardboard-panel">
+      <div class="game-title-area">
+        <button class="btn btn-wood btn-icon-sm" onclick="confirmReturnHome()" title="Kembali ke Menu Utama">
+          🏠 MENU
+        </button>
+        <span class="level-pill" id="hud-level-badge">LEVEL MUDAH</span>
+      </div>
+
+      <!-- Indikator Progres Anak -->
+      <div class="hud-stats">
+        <div class="stat-pill" title="Jumlah Langkah Kiko">
+          👣 Langkah: <strong id="hud-steps">0</strong>
+        </div>
+        <div class="stat-pill" title="Wortel yang Dikumpulkan">
+          🥕 Wortel: <strong id="hud-carrots">0/0</strong>
+        </div>
+        <div class="stat-pill" title="Perolehan Bintang">
+          ⭐ Bintang: <strong id="hud-stars">3</strong>
+        </div>
+      </div>
+
+      <!-- Kontrol Sistem (Pause, Audio, Fullscreen) -->
+      <div class="utility-group">
+        <button class="btn btn-yellow btn-icon-sm" onclick="openModal('modal-pause')" title="Jeda Permainan (Spasi)">
+          ⏸️ PAUSE
+        </button>
+        <button id="btn-audio-game" class="btn btn-yellow btn-icon-sm" onclick="soundManager.toggleMute()" title="Suara ON/OFF">
+          🔊 ON
+        </button>
+        <button class="btn btn-blue btn-icon-sm btn-fullscreen-toggle" onclick="toggleFullScreen()" title="Layar Penuh (F)">
+          ⛶ FULLSCREEN
+        </button>
+      </div>
+    </header>
+
+    <!-- Workspace Utama: Papan Labirin + Panel Kontrol -->
+    <main id="game-workspace" class="game-workspace theme-easy">
+      <!-- KIRI / ATAS: PAPAN LABIRIN KARDUS -->
+      <div class="board-container cardboard-panel" id="board-container">
+        <div class="home-progress-wrap">
+          <span>🐰</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="home-progress-fill"></div>
+          </div>
+          <span>🏡</span>
+        </div>
+
+        <div class="cardboard-frame">
+          <div class="ape-corner-tag" id="ape-board-label">PAPAN APE LABIRIN KARDUS</div>
+          <div class="maze-grid" id="maze-grid">
+            <!-- Kotak labirin dan karakter Kiko di-render via JavaScript -->
+          </div>
+        </div>
+      </div>
+
+      <!-- KANAN / BAWAH: KARTU TANTANGAN, NARASI, URUTAN & KARTU ARAH -->
+      <div class="control-deck">
+        <!-- Kartu Tantangan -->
+        <div class="challenge-card">
+          <div class="challenge-icon" id="challenge-icon">🏡</div>
+          <div class="challenge-text">
+            <h4>KARTU TANTANGAN MISI</h4>
+            <p id="challenge-title">TEMUKAN JALAN PULANG KE RUMAH!</p>
+          </div>
+        </div>
+
+        <!-- Balon Narasi & Feedback Langsung -->
+        <div class="speech-bubble">
+          <div class="speech-avatar" id="speech-emoji">🐰</div>
+          <div class="speech-message" id="speech-text">
+            Halo! Bantu Kiko berjalan menuju rumah ya!
+          </div>
+        </div>
+
+        <!-- Panel Susunan Kartu Instruksi (Aktif penuh di Level Sedang & Sulit) -->
+        <div class="sequence-panel" id="sequence-panel">
+          <div class="sequence-header">
+            <span id="sequence-mode-label">🃏 URUTAN KARTU ARAH (0/4)</span>
+            <span id="sequence-hint-tag" style="color: var(--forest-dark);">Susun lalu tekan JALANKAN!</span>
+          </div>
+          <div class="sequence-slots" id="sequence-slots">
+            <span style="color: #8d6e63; font-size: 0.85rem; font-weight: 600;">Pilih kartu arah di bawah...</span>
+          </div>
+          <div class="sequence-actions" id="sequence-actions">
+            <button class="btn btn-green" id="btn-run-seq" onclick="runSequence()" disabled>
+              ▶ JALANKAN KIKO
+            </button>
+            <button class="btn btn-wood" id="btn-undo-seq" onclick="undoSequenceCard()" disabled>
+              ⌫ HAPUS 1
+            </button>
+            <button class="btn btn-red" id="btn-clear-seq" onclick="clearSequence()" disabled>
+              🗑️ ULANG KARTU
+            </button>
+          </div>
+        </div>
+
+        <!-- Kartu Arah Interaktif -->
+        <div class="direction-cards-box cardboard-panel">
+          <div class="direction-cards-title" id="dir-instruction-title">
+            🧭 TEKAN KARTU ARAH UNTUK MENGGERAKKAN KIKO
+          </div>
+          <div class="dpad-cards-grid">
+            <button class="dir-card card-up" id="btn-dir-up" onclick="handleDirectionInput('UP')">
+              <span class="arrow-big">⬆️</span>
+              <span>MAJU</span>
+            </button>
+            <button class="dir-card card-left" id="btn-dir-left" onclick="handleDirectionInput('LEFT')">
+              <span class="arrow-big">⬅️</span>
+              <span>BELOK KIRI</span>
+            </button>
+            <button class="dir-card card-down" id="btn-dir-down" onclick="handleDirectionInput('DOWN')">
+              <span class="arrow-big">⬇️</span>
+              <span>MUNDUR</span>
+            </button>
+            <button class="dir-card card-right" id="btn-dir-right" onclick="handleDirectionInput('RIGHT')">
+              <span class="arrow-big">➡️</span>
+              <span>BELOK KANAN</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tombol Bantuan, Reset, & Petunjuk -->
+        <div class="helper-bar">
+          <button class="btn btn-yellow" id="btn-hint" onclick="triggerHint()" title="Minta Bantuan Arah (H)">
+            💡 BANTUAN
+          </button>
+          <button class="btn btn-orange" onclick="resetCurrentLevel()" title="Ulangi dari Awal (R)">
+            🔄 RESET
+          </button>
+          <button class="btn btn-blue" onclick="openModal('modal-howto')" title="Cara Bermain">
+            ❓ PETUNJUK
+          </button>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ========================================================================
+       MODAL 1: KEMENANGAN (TIDAK ADA GAME OVER YANG MEMBUAT FRUSTRASI)
+       ======================================================================== -->
+  <div id="modal-victory" class="modal-backdrop">
+    <div class="modal-box cardboard-panel victory-content">
+      <div class="victory-kiko" id="victory-kiko-svg"></div>
+      <h2 style="font-size: 1.9rem; color: var(--forest-dark); margin-bottom: 4px;">
+        🎉 HEBAT! KIKO BERHASIL PULANG!
+      </h2>
+      <p id="victory-submessage" style="font-size: 1.1rem; font-weight: 700; color: var(--carrot-dark);">
+        Petualanganmu luar biasa! Terima kasih sudah membantu Kiko!
+      </p>
+
+      <div class="victory-stars" id="victory-stars-row">⭐⭐⭐</div>
+
+      <div class="victory-stats-grid">
+        <div class="v-stat-box">
+          <span>👣 Total Langkah</span>
+          <strong id="v-stat-steps">0</strong>
+        </div>
+        <div class="v-stat-box">
+          <span>🥕 Wortel Terkumpul</span>
+          <strong id="v-stat-carrots">0/0</strong>
+        </div>
+        <div class="v-stat-box">
+          <span>⭐ Bintang Didapat</span>
+          <strong id="v-stat-stars">3</strong>
+        </div>
+      </div>
+
+      <div class="victory-buttons">
+        <button class="btn btn-green" id="btn-next-level" onclick="nextLevel()">
+          ➡ LEVEL BERIKUTNYA
+        </button>
+        <button class="btn btn-orange" onclick="closeModal('modal-victory'); resetCurrentLevel();">
+          🔄 MAIN LAGI
+        </button>
+        <button class="btn btn-yellow" onclick="closeModal('modal-victory'); showScreen('screen-levels');">
+          🗺️ PILIH LEVEL
+        </button>
+        <button class="btn btn-wood" onclick="closeModal('modal-victory'); showScreen('screen-home');">
+          🏠 KEMBALI KE MENU
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: PANDUAN BERMAIN ANAK (9 LANGKAH SEDERHANA)
+       ======================================================================== -->
+  <div id="modal-howto" class="modal-backdrop">
+    <div class="modal-box cardboard-panel">
+      <div class="modal-header">
+        <h2>📖 PANDUAN BERMAIN BERSAMA KIKO</h2>
+        <button class="btn btn-red btn-icon-sm" onclick="closeModal('modal-howto')">✖ TUTUP</button>
+      </div>
+
+      <div class="kid-steps-grid">
+        <div class="kid-step-item"><span class="step-num">1</span> Kenalkan karakter kelinci lucu bernama Kiko 🐰.</div>
+        <div class="kid-step-item"><span class="step-num">2</span> Kiko ingin pulang ke rumahnya yang hangat 🏡.</div>
+        <div class="kid-step-item"><span class="step-num">3</span> Perhatikan jalan kotak-kotak di papan labirin.</div>
+        <div class="kid-step-item"><span class="step-num">4</span> Gunakan tombol panah atau kartu arah berwarna.</div>
+        <div class="kid-step-item"><span class="step-num">5</span> Gerakkan Kiko langkah demi langkah dengan teliti.</div>
+        <div class="kid-step-item"><span class="step-num">6</span> Hindari batu besar 🪨 dan jalan buntu.</div>
+        <div class="kid-step-item"><span class="step-num">7</span> Ambil wortel segar 🥕 jika ada di jalur.</div>
+        <div class="kid-step-item"><span class="step-num">8</span> Bantu Kiko sampai di pintu rumah tujuan!</div>
+        <div class="kid-step-item"><span class="step-num">9</span> Jika salah jalan, tidak apa-apa. Yuk coba lagi! 💪</div>
+      </div>
+
+      <div style="margin-top: 16px; text-align: center; background: #fff; padding: 10px; border-radius: 12px; border: 2px solid var(--cardboard-base); font-size: 0.9rem; font-weight: 700;">
+        ⌨️ <strong>Pintasan Keyboard:</strong> Panah (Gerak) • <strong>Enter</strong> (Jalankan) • <strong>H</strong> (Bantuan) • <strong>R</strong> (Reset) • <strong>Spasi</strong> (Pause) • <strong>F</strong> (Fullscreen)
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 3: PAUSE / JEDA
+       ======================================================================== -->
+  <div id="modal-pause" class="modal-backdrop">
+    <div class="modal-box cardboard-panel" style="max-width: 440px; text-align: center;">
+      <h2 style="font-size: 1.8rem; color: var(--forest-dark); margin-bottom: 10px;">⏸️ PERMAINAN DIJEDA</h2>
+      <p style="font-weight: 700; color: var(--text-muted); margin-bottom: 20px;">
+        Kiko sedang beristirahat sebentar. Siap melanjutkan petualangan?
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button class="btn btn-green" style="padding: 14px;" onclick="closeModal('modal-pause')">
+          ▶ LANJUTKAN BERMAIN
+        </button>
+        <button class="btn btn-orange" style="padding: 14px;" onclick="closeModal('modal-pause'); resetCurrentLevel();">
+          🔄 ULANGI LEVEL INI
+        </button>
+        <button class="btn btn-wood" style="padding: 14px;" onclick="closeModal('modal-pause'); showScreen('screen-home');">
+          🏠 KEMBALI KE MENU UTAMA
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 4: INFORMASI MEDIA & PANDUAN PEDAGOGIS GURU PAUD (PRESENTASI)
+       ======================================================================== -->
+  <div id="modal-pedagogy" class="modal-backdrop">
+    <div class="modal-box modal-wide cardboard-panel">
+      <div class="modal-header">
+        <h2>🎓 INFORMASI MEDIA & PANDUAN PEDAGOGIS PAUD</h2>
+        <button class="btn btn-red btn-icon-sm" onclick="closeModal('modal-pedagogy')">✖ KEMBALI KE PERMAINAN</button>
+      </div>
+
+      <div class="pedagogy-tabs">
+        <button class="tab-btn active" onclick="switchPedagogyTab(0, this)">1. Identitas & Tujuan</button>
+        <button class="tab-btn" onclick="switchPedagogyTab(1, this)">2. Capaian & Aspek Anak</button>
+        <button class="tab-btn" onclick="switchPedagogyTab(2, this)">3. Computational Thinking</button>
+        <button class="tab-btn" onclick="switchPedagogyTab(3, this)">4. Rancangan & 6 Kriteria</button>
+        <button class="tab-btn" onclick="switchPedagogyTab(4, this)">5. APE Fisik & Observasi</button>
+      </div>
+
+      <!-- TAB 1: IDENTITAS & TUJUAN -->
+      <div class="tab-pane active" id="ped-tab-0">
+        <h3>Identitas Media Pembelajaran</h3>
+        <div class="info-grid-2">
+          <div class="info-card-item">
+            <strong>Nama Media:</strong>
+            Media Permainan Perkembangan Anak Usia Dini (APE Digital & Fisik)
+          </div>
+          <div class="info-card-item">
+            <strong>Nama Permainan:</strong>
+            MISI LABIRIN SI KECIL: Petualangan Kiko Mencari Jalan Pulang
+          </div>
+          <div class="info-card-item">
+            <strong>Sasaran Usia & Fase:</strong>
+            Anak Usia Dini 4–6 Tahun (PAUD / TK — Fase Fondasi)
+          </div>
+          <div class="info-card-item">
+            <strong>Elemen Capaian Pembelajaran:</strong>
+            Dasar-Dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni (STEAM)
+          </div>
+        </div>
+
+        <h4>Tujuan Permainan</h4>
+        <ul style="padding-left: 20px;">
+          <li>Mengenalkan konsep arah (maju, mundur, belok kiri, belok kanan) dan posisi melalui labirin sederhana.</li>
+          <li>Melatih anak memahami instruksi sederhana, seperti maju, berhenti, dan belok.</li>
+          <li>Mengembangkan kemampuan mengamati jalur serta memilih arah untuk mencapai tujuan.</li>
+          <li>Melatih koordinasi mata dan tangan melalui kegiatan menggerakkan pion kelinci Kiko.</li>
+          <li>Menumbuhkan rasa percaya diri, kesabaran, kemandirian, dan kemampuan mencoba kembali ketika mengalami kesulitan.</li>
+        </ul>
+
+        <h4>Cara Bermain Bersama Guru / Orang Tua</h4>
+        <ol style="padding-left: 20px;">
+          <li>Guru mengenalkan karakter Kiko dan menceritakan bahwa Kiko ingin pulang ke rumah.</li>
+          <li>Anak mengamati posisi awal Kiko dan rumah tujuan.</li>
+          <li>Guru mengenalkan kartu arah melalui contoh gerakan sederhana.</li>
+          <li>Anak memilih kartu arah dan menggerakkan Kiko sesuai kartu yang dipilih.</li>
+          <li>Jika menemui jalan buntu, anak mencoba kembali dengan dukungan positif guru.</li>
+          <li>Permainan dapat dilakukan bergantian agar anak belajar menunggu giliran dan menghargai teman.</li>
+        </ol>
+      </div>
+
+      <!-- TAB 2: CAPAIAN PEMBELAJARAN & 6 ASPEK PERKEMBANGAN -->
+      <div class="tab-pane" id="ped-tab-1">
+        <h3>Capaian Pembelajaran Fase Fondasi</h3>
+        <p><strong>Fokus Pengembangan:</strong> Berpikir logis dan kritis, mengenal arah dan posisi, memecahkan masalah sederhana, mengenal urutan instruksi, serta mengembangkan kreativitas.</p>
+        <p style="margin-top: 4px;"><strong>Alasan Pedagogis:</strong> Permainan labirin memberikan kesempatan kepada anak untuk berpikir dan menentukan strategi dalam menemukan jalan keluar. Anak belajar mengenali arah, mengikuti instruksi, memperkirakan jalur, serta menyelesaikan tantangan melalui kegiatan bermain yang menyenangkan.</p>
+
+        <h4>6 Aspek Perkembangan Anak yang Distimulasi</h4>
+        <div class="info-grid-2">
+          <div class="info-card-item">
+            <strong>1. Kognitif</strong>
+            Anak berpikir logis, mengingat instruksi, mengenali arah, dan memecahkan masalah jalan buntu.
+          </div>
+          <div class="info-card-item">
+            <strong>2. Matematika</strong>
+            Anak mengenal konsep arah, posisi spasial, pola jalur, urutan langkah, serta menghitung jumlah langkah dan wortel.
+          </div>
+          <div class="info-card-item">
+            <strong>3. Bahasa</strong>
+            Anak mengenal kosakata arah (maju, mundur, kiri, kanan) dan mampu menceritakan jalur yang dipilih.
+          </div>
+          <div class="info-card-item">
+            <strong>4. Motorik Halus</strong>
+            Anak menggerakkan pion kelinci, memilih/menyusun kartu arah, dan mengontrol ketepatan sentuhan.
+          </div>
+          <div class="info-card-item">
+            <strong>5. Sosial-Emosional</strong>
+            Anak belajar sabar, bergiliran, percaya diri, mandiri, dan tidak mudah menyerah saat mencoba lagi.
+          </div>
+          <div class="info-card-item">
+            <strong>6. Kreativitas</strong>
+            Anak mengeksplorasi berbagai kemungkinan jalur alternatif dan cara mencapai tujuan.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: KONSEP BERPIKIR KOMPUTASIONAL (COMPUTATIONAL THINKING) -->
+      <div class="tab-pane" id="ped-tab-2">
+        <h3>Integrasi 5 Konsep Berpikir Komputasional (Computational Thinking)</h3>
+        <p>Permainan ini dirancang untuk mengenalkan fondasi berpikir komputasional secara konkret dan menyenangkan bagi anak usia 4–6 tahun:</p>
+        <div class="info-grid-2">
+          <div class="info-card-item">
+            <strong>1. Dekomposisi (Decomposition)</strong>
+            Anak membagi perjalanan panjang Kiko menuju rumah menjadi beberapa langkah-langkah kecil per kotak.
+          </div>
+          <div class="info-card-item">
+            <strong>2. Pengenalan Pola (Pattern Recognition)</strong>
+            Anak mengenali pola arah lurus maupun belokan yang berulang pada jalur labirin yang dapat dilalui.
+          </div>
+          <div class="info-card-item">
+            <strong>3. Abstraksi (Abstraction)</strong>
+            Anak memusatkan perhatian pada jalur terbuka menuju rumah dan mengabaikan dekorasi hutan yang tidak memengaruhi rute.
+          </div>
+          <div class="info-card-item">
+            <strong>4. Algoritma (Algorithmic Thinking)</strong>
+            Terutama pada Level Sedang & Sulit, anak menyusun urutan kartu arah secara sistematis sebelum menjalankan Kiko.
+          </div>
+          <div class="info-card-item" style="grid-column: 1 / -1;">
+            <strong>5. Debugging (Memperbaiki Kesalahan)</strong>
+            Ketika Kiko salah belok atau menemui rintangan batu, anak mengevaluasi kembali urutan kartunya, menghapus/memperbaiki langkah, lalu mencoba ulang tanpa rasa takut gagal.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: RANCANGAN MEDIA 6 LANGKAH & 6 KRITERIA -->
+      <div class="tab-pane" id="ped-tab-3">
+        <h3>6 Kriteria Pemilihan Media Edukatif</h3>
+        <div class="info-grid-2">
+          <div class="info-card-item"><strong>1. Sesuai Tujuan:</strong> Melatih berpikir logis, pengenalan arah, dan pemecahan masalah.</div>
+          <div class="info-card-item"><strong>2. Sesuai Usia:</strong> Disesuaikan untuk usia 4–6 tahun melalui 3 tingkat kesulitan (Mudah, Sedang, Sulit).</div>
+          <div class="info-card-item"><strong>3. Aman:</strong> Bebas dari konten negatif; pada versi APE fisik menggunakan bahan aman tanpa ujung tajam/bagian kecil berbahaya.</div>
+          <div class="info-card-item"><strong>4. Menarik:</strong> Visual penuh warna lembut, karakter kelinci Kiko, rumah, pohon, wortel, dan animasi lembut.</div>
+          <div class="info-card-item"><strong>5. Multiguna:</strong> Dapat digunakan untuk belajar arah, berhitung langkah, bercerita, mengenal warna, dan bermain instruksi.</div>
+          <div class="info-card-item"><strong>6. Terjangkau:</strong> Dapat direplikasi secara fisik menggunakan kardus bekas, kertas warna, dan lem.</div>
+        </div>
+
+        <h4>6 Langkah Rancangan Pengembangan Media</h4>
+        <div class="info-grid-2">
+          <div class="info-card-item"><strong>1. Analisis:</strong> Identifikasi kebutuhan anak usia 4–6 tahun dalam mengenal arah, berpikir logis, dan menyelesaikan masalah.</div>
+          <div class="info-card-item"><strong>2. Tujuan:</strong> Mengembangkan kemampuan memahami instruksi, mengenal arah, dan menemukan solusi.</div>
+          <div class="info-card-item"><strong>3. Rancangan:</strong> Desain papan labirin grid, karakter Kiko, rumah tujuan, kartu arah, dan kartu tantangan.</div>
+          <div class="info-card-item"><strong>4. Pembuatan:</strong> Mewujudkan konsep papan kardus & kartu arah ke dalam media interaktif yang responsif.</div>
+          <div class="info-card-item"><strong>5. Uji Coba:</strong> Mengamati kemampuan anak menggerakkan Kiko mengikuti kartu arah hingga sampai ke rumah.</div>
+          <div class="info-card-item"><strong>6. Revisi:</strong> Memperjelas jalur labirin, memperbesar tombol kartu arah, serta menyediakan fitur Bantuan bertahap.</div>
+        </div>
+      </div>
+
+      <!-- TAB 5: KOMPONEN, APE FISIK & FOKUS OBSERVASI -->
+      <div class="tab-pane" id="ped-tab-4">
+        <h3>Komponen Media & Fungsinya</h3>
+        <ul style="padding-left: 20px; margin-bottom: 10px;">
+          <li><strong>Papan Labirin:</strong> Mengenalkan jalur, posisi kotak, dan arah perjalanan.</li>
+          <li><strong>Kelinci Kiko:</strong> Karakter utama / pion permainan yang digerakkan anak.</li>
+          <li><strong>Kartu Arah:</strong> Mengenalkan simbol instruksi maju, mundur, belok kanan, dan belok kiri.</li>
+          <li><strong>Rumah Kiko:</strong> Tujuan akhir perjalanan untuk menumbuhkan motivasi penyelesaian tugas.</li>
+          <li><strong>Kartu Tantangan & Wortel:</strong> Tantangan mencari objek tertentu sebelum pulang.</li>
+          <li><strong>Rintangan Batu & Pembatas:</strong> Melatih anak memahami batas jalur dan mencari jalan alternatif.</li>
+        </ul>
+
+        <h4>Konsep Pembuatan APE Fisik Pendamping (Berbahan Kardus)</h4>
+        <p><strong>Alat & Bahan:</strong> Kardus tebal/karton bekas, kertas warna, gambar Kiko & rumah, kartu arah panah, lem, gunting, spidol, penggaris, dan tutup botol plastik sebagai dudukan pion. Pastikan seluruh sudut kardus dipotong membulat agar aman bagi anak.</p>
+
+        <h4>Fokus Observasi & Indikator Perkembangan Anak</h4>
+        <div class="info-grid-2">
+          <div class="info-card-item">
+            <strong>1. Fokus Motorik Halus</strong>
+            <em>Aktivitas:</em> Memegang/menekan kartu arah dan menggerakkan pion Kiko mengikuti jalur.<br>
+            <em>Indikator:</em> Mampu mengkoordinasikan mata dan tangan dengan tepat saat memilih arah.
+          </div>
+          <div class="info-card-item">
+            <strong>2. Fokus Kognitif</strong>
+            <em>Aktivitas:</em> Mengamati jalur, menentukan belokan, dan menghindari batu/jalan buntu.<br>
+            <em>Indikator:</em> Mampu menentukan arah dan menemukan solusi jalan pulang.
+          </div>
+          <div class="info-card-item">
+            <strong>3. Fokus Konsentrasi</strong>
+            <em>Aktivitas:</em> Memperhatikan urutan kartu arah hingga selesai misi.<br>
+            <em>Indikator:</em> Mampu memusatkan perhatian dan mengikuti instruksi sampai tuntas.
+          </div>
+          <div class="info-card-item">
+            <strong>4. Bahasa & Sosial-Emosional</strong>
+            <em>Indikator:</em> Mampu menyebutkan arah (maju, mundur, kiri, kanan), sabar menunggu giliran, dan tidak mudah menyerah.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT: AUDIO ENGINE, ASET SVG, LOGIKA LABIRIN & INTERAKSI ANAK
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       1. ASET ILUSTRASI GAMBAR & SVG FALLBACK RAMAH ANAK
+       ======================================================================== */
+    const FALLBACK_SVGS = {
+      kiko: `
+        <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="44" cy="30" rx="11" ry="26" transform="rotate(-10 44 30)" fill="#ffffff" stroke="#5c4033" stroke-width="4"/>
+          <ellipse cx="44" cy="31" rx="5.5" ry="17" transform="rotate(-10 44 31)" fill="#ffb5c2"/>
+          <ellipse cx="76" cy="30" rx="11" ry="26" transform="rotate(10 76 30)" fill="#ffffff" stroke="#5c4033" stroke-width="4"/>
+          <ellipse cx="76" cy="31" rx="5.5" ry="17" transform="rotate(10 76 31)" fill="#ffb5c2"/>
+          <ellipse cx="60" cy="96" rx="26" ry="18" fill="#ff9e2c" stroke="#5c4033" stroke-width="4"/>
+          <circle cx="60" cy="68" r="30" fill="#ffffff" stroke="#5c4033" stroke-width="4"/>
+          <circle cx="49" cy="64" r="4.5" fill="#3b2818"/>
+          <circle cx="47.5" cy="62.5" r="1.5" fill="#ffffff"/>
+          <circle cx="71" cy="64" r="4.5" fill="#3b2818"/>
+          <circle cx="69.5" cy="62.5" r="1.5" fill="#ffffff"/>
+          <ellipse cx="41" cy="73" rx="5.5" ry="3.5" fill="#ff8fa3" opacity="0.75"/>
+          <ellipse cx="79" cy="73" rx="5.5" ry="3.5" fill="#ff8fa3" opacity="0.75"/>
+          <ellipse cx="60" cy="72" rx="4.5" ry="3.2" fill="#ff758f"/>
+          <path d="M53 78 Q60 85 67 78" fill="none" stroke="#5c4033" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>
+      `,
+      house: `
+        <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="45" width="60" height="44" rx="8" fill="#ffe8a3" stroke="#7f4f24" stroke-width="4"/>
+          <path d="M12 48 L50 14 L88 48 Z" fill="#ef476f" stroke="#7f4f24" stroke-width="4" stroke-linejoin="round"/>
+          <rect x="64" y="20" width="10" height="16" rx="2" fill="#d9ad6c" stroke="#7f4f24" stroke-width="3"/>
+          <path d="M41 89 L41 64 A9 9 0 0 1 59 64 L59 89 Z" fill="#b9894b" stroke="#7f4f24" stroke-width="3.5"/>
+          <circle cx="54" cy="76" r="2.2" fill="#ffd166"/>
+          <circle cx="50" cy="36" r="7" fill="#bde0fe" stroke="#7f4f24" stroke-width="3"/>
+        </svg>
+      `,
+      tree: `
+        <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <rect x="42" y="62" width="16" height="26" rx="4" fill="#8d612c" stroke="#4a3000" stroke-width="3.5"/>
+          <circle cx="50" cy="44" r="24" fill="#52b788" stroke="#1b4332" stroke-width="3.5"/>
+          <circle cx="34" cy="52" r="16" fill="#40916c" stroke="#1b4332" stroke-width="3.5"/>
+          <circle cx="66" cy="52" r="16" fill="#40916c" stroke="#1b4332" stroke-width="3.5"/>
+          <circle cx="50" cy="32" r="15" fill="#74c69d"/>
+        </svg>
+      `
+    };
+
+    function handleImgFallback(imgEl, type) {
+      if (imgEl && imgEl.parentElement) {
+        imgEl.parentElement.innerHTML = FALLBACK_SVGS[type] || '';
+      }
+    }
+
+    const SVG_ASSETS = {
+      homeKiko: `<img src="https://imgur.com/xT7Q0Hv.png" alt="Kelinci Kiko" onerror="handleImgFallback(this, 'kiko')" />`,
+      kiko: `<img src="https://imgur.com/oS2tOnX.png" alt="Pion Kiko" onerror="handleImgFallback(this, 'kiko')" />`,
+      house: `<img src="https://imgur.com/qP0ZTk2.png" alt="Rumah Kiko" onerror="handleImgFallback(this, 'house')" />`,
+      carrot: `
+        <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <!-- Daun Wortel -->
+          <path d="M50 32 C42 15, 32 18, 44 33" fill="none" stroke="#2d6a4f" stroke-width="5" stroke-linecap="round"/>
+          <path d="M50 32 C50 12, 50 12, 50 33" fill="none" stroke="#40916c" stroke-width="5" stroke-linecap="round"/>
+          <path d="M50 32 C58 15, 68 18, 56 33" fill="none" stroke="#2d6a4f" stroke-width="5" stroke-linecap="round"/>
+          <!-- Badan Wortel -->
+          <path d="M34 36 C34 28, 66 28, 66 36 L53 86 C51 90, 49 90, 47 86 Z" fill="#ff7b00" stroke="#9e3f00" stroke-width="4"/>
+          <path d="M40 46 L52 46 M44 60 L56 60 M47 72 L53 72" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      `,
+      rock: `
+        <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 76 C14 54, 28 36, 48 34 C68 32, 84 48, 84 74 C84 82, 18 82, 16 76 Z" fill="#9a9b9e" stroke="#4a4e54" stroke-width="4"/>
+          <path d="M28 52 C34 44, 46 42, 54 44" fill="none" stroke="#d3d5d9" stroke-width="4" stroke-linecap="round"/>
+          <!-- Rumput kecil di bawah batu -->
+          <path d="M22 80 L25 70 L29 80 M70 80 L74 69 L78 80" fill="none" stroke="#40916c" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+      `,
+      tree: `<img src="https://imgur.com/6og9dR4.png" alt="Pohon Hutan" onerror="handleImgFallback(this, 'tree')" />`
+    };
+
+    /* ========================================================================
+       2. WEB AUDIO API ENGINE (BGM CERIA & EFEK SUARA TANPA FILE EKSTERNAL)
+       ======================================================================== */
+    class SoundManager {
+      constructor() {
+        this.ctx = null;
+        this.isMuted = false;
+        this.volume = 0.45;
+        this.bgmTimer = null;
+        this.bgmStep = 0;
+        this.isPlayingBgm = false;
+        // Melodi pentatonik ceria ramah anak (frekuensi Hz)
+        this.melody = [
+          523.25, 0, 659.25, 783.99, 659.25, 0, 587.33, 659.25,
+          523.25, 0, 392.00, 440.00, 523.25, 0, 523.25, 0
+        ];
+      }
+
+      initContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      startBgmIfNeeded() {
+        this.initContext();
+        if (this.isPlayingBgm || this.isMuted || !this.ctx) return;
+        this.isPlayingBgm = true;
+        this.bgmTimer = setInterval(() => {
+          if (this.isMuted || !this.ctx || this.ctx.state !== 'running') return;
+          const freq = this.melody[this.bgmStep % this.melody.length];
+          this.bgmStep++;
+          if (freq > 0) {
+            this.playTone(freq, 'sine', 0.22, this.volume * 0.16);
+          }
+        }, 380);
+      }
+
+      playTone(freq, type = 'sine', duration = 0.15, gainLevel = 0.25, slideTo = null) {
+        if (this.isMuted) return;
+        this.initContext();
+        if (!this.ctx) return;
+
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(slideTo, this.ctx.currentTime + duration);
+          }
+
+          const effectiveGain = Math.max(0.001, gainLevel * (this.volume * 1.6));
+          gain.gain.setValueAtTime(effectiveGain, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {
+          // Abaikan jika browser membatasi audio sebelum gestur
+        }
+      }
+
+      playClick() {
+        this.startBgmIfNeeded();
+        this.playTone(620, 'triangle', 0.08, 0.22, 760);
+      }
+
+      playHop() {
+        this.startBgmIfNeeded();
+        this.playTone(340, 'sine', 0.16, 0.28, 560);
+      }
+
+      playCarrot() {
+        this.startBgmIfNeeded();
+        this.playTone(587.33, 'triangle', 0.1, 0.3);
+        setTimeout(() => this.playTone(880, 'triangle', 0.18, 0.32), 90);
+      }
+
+      playBump() {
+        this.startBgmIfNeeded();
+        this.playTone(190, 'sawtooth', 0.18, 0.2, 130);
+      }
+
+      playHint() {
+        this.startBgmIfNeeded();
+        this.playTone(523.25, 'sine', 0.12, 0.25);
+        setTimeout(() => this.playTone(659.25, 'sine', 0.12, 0.25), 110);
+        setTimeout(() => this.playTone(783.99, 'sine', 0.2, 0.28), 220);
+      }
+
+      playVictory() {
+        this.startBgmIfNeeded();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          setTimeout(() => this.playTone(n, 'triangle', 0.24, 0.35), idx * 130);
+        });
+      }
+
+      toggleMute() {
+        this.isMuted = !this.isMuted;
+        if (!this.isMuted) {
+          this.startBgmIfNeeded();
+          this.playClick();
+        }
+        this.updateAudioUI();
+      }
+
+      setVolume(val) {
+        this.volume = Number(val) / 100;
+        const sliderHome = document.getElementById('volume-slider-home');
+        if (sliderHome) sliderHome.value = val;
+        if (this.volume === 0 && !this.isMuted) {
+          this.isMuted = true;
+        } else if (this.volume > 0 && this.isMuted) {
+          this.isMuted = false;
+          this.startBgmIfNeeded();
+        }
+        this.updateAudioUI();
+      }
+
+      updateAudioUI() {
+        const homeBtn = document.getElementById('btn-audio-home');
+        const lvlBtn = document.getElementById('btn-audio-levels');
+        const gameBtn = document.getElementById('btn-audio-game');
+
+        if (homeBtn) homeBtn.textContent = this.isMuted ? '🔇 Musik: OFF' : '🔊 Musik: ON';
+        if (lvlBtn) lvlBtn.textContent = this.isMuted ? '🔇 Musik: OFF' : '🔊 Musik: ON';
+        if (gameBtn) gameBtn.textContent = this.isMuted ? '🔇 OFF' : '🔊 ON';
+      }
+    }
+
+    const soundManager = new SoundManager();
+
+    /* ========================================================================
+       3. DATA KONFIGURASI 3 LEVEL LABIRIN (TERVERIFIKASI MEMILIKI SOLUSI)
+       Kode Sel:
+       0 = Jalur Tanah/Karton (Bisa dilewati)
+       1 = Pagar Pohon / Pembatas Labirin (Tidak bisa dilewati)
+       2 = Batu Penghalang (Tidak bisa dilewati)
+       3 = Wortel Segar (Bisa diambil)
+       ======================================================================== */
+    const LEVELS_DATA = [
+      {
+        id: 0,
+        name: "LEVEL MUDAH",
+        themeClass: "theme-easy",
+        boardLabel: "PAPAN APE MUDAH (5×5)",
+        mode: "DIRECT", // Kartu dijalankan satu per satu secara langsung
+        maxQueue: 1,
+        autoGuide: true,
+        challengeIcon: "🏡",
+        challengeText: "TEMUKAN JALAN PULANG KE RUMAH!",
+        introSpeech: "Level Mudah! Tekan satu kartu arah, Kiko langsung melangkah!",
+        rows: 5,
+        cols: 5,
+        start: { r: 4, c: 0 },
+        home: { r: 0, c: 4 },
+        idealSteps: 8,
+        grid: [
+          [1, 1, 0, 0, 0],
+          [1, 0, 0, 1, 1],
+          [0, 0, 1, 2, 1],
+          [0, 1, 1, 1, 1],
+          [0, 0, 1, 1, 1]
+        ]
+      },
+      {
+        id: 1,
+        name: "LEVEL SEDANG",
+        themeClass: "theme-medium",
+        boardLabel: "PAPAN APE SEDANG (6×6)",
+        mode: "SEQUENCE", // Anak menyusun 2-4 kartu lalu tekan JALANKAN
+        maxQueue: 4,
+        autoGuide: false,
+        challengeIcon: "🥕",
+        challengeText: "AMBIL 2 WORTEL & HINDARI BATU SEBELUM PULANG!",
+        introSpeech: "Susun 2 sampai 4 kartu arah, lalu tekan tombol JALANKAN KIKO!",
+        rows: 6,
+        cols: 6,
+        start: { r: 5, c: 0 },
+        home: { r: 0, c: 5 },
+        idealSteps: 12,
+        grid: [
+          [1, 0, 0, 0, 0, 0],
+          [1, 3, 1, 2, 1, 1],
+          [0, 0, 0, 0, 3, 1],
+          [0, 1, 2, 0, 1, 1],
+          [0, 0, 1, 0, 0, 2],
+          [0, 1, 1, 1, 0, 1]
+        ]
+      },
+      {
+        id: 2,
+        name: "LEVEL SULIT",
+        themeClass: "theme-hard",
+        boardLabel: "PAPAN APE SULIT (7×7)",
+        mode: "SEQUENCE", // Anak menyusun urutan instruksi lengkap
+        maxQueue: 12,
+        autoGuide: false,
+        challengeIcon: "🏆",
+        challengeText: "CARI JALUR AMAN, KUMPULKAN 3 WORTEL & PULANG!",
+        introSpeech: "Petualangan besar! Susun urutan langkah Kiko dengan teliti ya!",
+        rows: 7,
+        cols: 7,
+        start: { r: 6, c: 0 },
+        home: { r: 0, c: 6 },
+        idealSteps: 16,
+        grid: [
+          [1, 1, 0, 0, 0, 0, 0],
+          [3, 0, 0, 1, 2, 1, 1],
+          [0, 1, 2, 0, 0, 3, 1],
+          [0, 0, 0, 0, 1, 0, 1],
+          [1, 2, 1, 0, 0, 0, 2],
+          [0, 0, 0, 3, 1, 0, 1],
+          [0, 1, 1, 0, 0, 0, 1]
+        ]
+      }
+    ];
+
+    const DIR_META = {
+      UP:    { dr: -1, dc: 0,  label: "MAJU",        arrow: "⬆️", color: "#2d6a4f" },
+      DOWN:  { dr: 1,  dc: 0,  label: "MUNDUR",      arrow: "⬇️", color: "#ff6d00" },
+      LEFT:  { dr: 0,  dc: -1, label: "BELOK KIRI",  arrow: "⬅️", color: "#3a86ff" },
+      RIGHT: { dr: 0,  dc: 1,  label: "BELOK KANAN", arrow: "➡️", color: "#b5179e" }
+    };
+
+    /* ========================================================================
+       4. STATE PERMAINAN GLOBAL
+       ======================================================================== */
+    let gameState = {
+      currentLevelIdx: 0,
+      grid: [],
+      kikoPos: { r: 0, c: 0 },
+      facing: 'RIGHT',
+      steps: 0,
+      carrotsCollected: 0,
+      totalCarrots: 0,
+      hintsUsed: 0,
+      sequence: [],
+      isExecuting: false,
+      hintCell: null,
+      hintArrow: '',
+      bestStars: [0, 0, 0]
+    };
+
+    /* ========================================================================
+       5. INISIALISASI HALAMAN & NAVIGASI
+       ======================================================================== */
+    window.onload = function () {
+      document.getElementById('home-kiko-logo').innerHTML = SVG_ASSETS.homeKiko;
+      document.getElementById('victory-kiko-svg').innerHTML = SVG_ASSETS.kiko;
+      updateLevelStarsUI();
+
+      // Responsif ukuran papan saat resize atau rotasi layar
+      window.addEventListener('resize', () => {
+        if (document.getElementById('screen-game').classList.contains('active')) {
+          computeResponsiveCellSize();
+          positionKikoPawn(false);
+        }
+      });
+
+      // Dukungan Keyboard Lengkap
+      window.addEventListener('keydown', handleKeyDown);
+    };
+
+    function showScreen(screenId) {
+      soundManager.playClick();
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      target.classList.add('active');
+
+      if (screenId === 'screen-levels') {
+        updateLevelStarsUI();
+      }
+      if (screenId === 'screen-game') {
+        setTimeout(() => {
+          computeResponsiveCellSize();
+          positionKikoPawn(false);
+        }, 40);
+      }
+    }
+
+    function startGameDirectly() {
+      selectLevel(0);
+    }
+
+    function confirmReturnHome() {
+      if (gameState.isExecuting) return;
+      showScreen('screen-home');
+    }
+
+    function openModal(modalId) {
+      soundManager.playClick();
+      document.getElementById(modalId).classList.add('open');
+    }
+
+    function closeModal(modalId) {
+      soundManager.playClick();
+      document.getElementById(modalId).classList.remove('open');
+    }
+
+    function switchPedagogyTab(tabIdx, btnEl) {
+      soundManager.playClick();
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.getElementById(`ped-tab-${tabIdx}`).classList.add('active');
+    }
+
+    /* ========================================================================
+       6. FULLSCREEN API
+       ======================================================================== */
+    function toggleFullScreen() {
+      soundManager.playClick();
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {
+          setSpeech("💡", "Mode layar penuh tidak didukung pada jendela pratinjau ini.");
+        });
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      const isFs = !!document.fullscreenElement;
+      document.querySelectorAll('.btn-fullscreen-toggle').forEach(btn => {
+        btn.innerHTML = isFs ? '🗗 EXIT FULLSCREEN' : '⛶ FULLSCREEN';
+      });
+      if (document.getElementById('screen-game').classList.contains('active')) {
+        setTimeout(() => {
+          computeResponsiveCellSize();
+          positionKikoPawn(false);
+        }, 100);
+      }
+    });
+
+    /* ========================================================================
+       7. MEMUAT LEVEL & RENDER PAPAN LABIRIN KARDUS
+       ======================================================================== */
+    function selectLevel(levelIdx) {
+      gameState.currentLevelIdx = levelIdx;
+      showScreen('screen-game');
+      initLevelBoard();
+    }
+
+    function resetCurrentLevel() {
+      if (gameState.isExecuting) return;
+      soundManager.playClick();
+      initLevelBoard();
+    }
+
+    function nextLevel() {
+      closeModal('modal-victory');
+      const nextIdx = (gameState.currentLevelIdx + 1) % LEVELS_DATA.length;
+      selectLevel(nextIdx);
+    }
+
+    function initLevelBoard() {
+      const lvl = LEVELS_DATA[gameState.currentLevelIdx];
+      // Salin grid secara mendalam
+      gameState.grid = lvl.grid.map(row => [...row]);
+      gameState.kikoPos = { r: lvl.start.r, c: lvl.start.c };
+      gameState.facing = 'RIGHT';
+      gameState.steps = 0;
+      gameState.carrotsCollected = 0;
+      gameState.hintsUsed = 0;
+      gameState.sequence = [];
+      gameState.isExecuting = false;
+      gameState.hintCell = null;
+      gameState.hintArrow = '';
+
+      // Hitung total wortel di level ini
+      let carrots = 0;
+      gameState.grid.forEach(row => row.forEach(cell => { if (cell === 3) carrots++; }));
+      gameState.totalCarrots = carrots;
+
+      // Terapkan tema visual level
+      const workspace = document.getElementById('game-workspace');
+      workspace.className = `game-workspace ${lvl.themeClass}`;
+      document.getElementById('hud-level-badge').textContent = lvl.name;
+      document.getElementById('ape-board-label').textContent = lvl.boardLabel;
+      document.getElementById('challenge-icon').textContent = lvl.challengeIcon;
+      document.getElementById('challenge-title').textContent = lvl.challengeText;
+
+      setSpeech("🐰", lvl.introSpeech);
+
+      // Konfigurasi UI Kartu Arah sesuai level
+      const seqPanel = document.getElementById('sequence-panel');
+      const dirTitle = document.getElementById('dir-instruction-title');
+      if (lvl.mode === 'DIRECT') {
+        seqPanel.style.display = 'none';
+        dirTitle.textContent = "🧭 TEKAN KARTU ARAH (1 TEKAN = 1 LANGKAH)";
+      } else {
+        seqPanel.style.display = 'block';
+        dirTitle.textContent = `🃏 PILIH KARTU ARAH (MAKSIMAL ${lvl.maxQueue} KARTU)`;
+      }
+
+      renderMazeCells();
+      updateHUD();
+      renderSequenceUI();
+
+      // Pada Level Mudah, berikan petunjuk visual awal otomatis
+      if (lvl.autoGuide) {
+        computeNextHint(true);
+      }
+    }
+
+    function computeResponsiveCellSize() {
+      const lvl = LEVELS_DATA[gameState.currentLevelIdx];
+      const container = document.getElementById('board-container');
+      if (!container) return;
+
+      const isPortrait = window.innerHeight > window.innerWidth && window.innerWidth <= 768;
+      const availW = container.clientWidth - 48;
+      const availH = isPortrait
+        ? Math.min(window.innerHeight * 0.44, 380)
+        : Math.max(260, window.innerHeight - 195);
+
+      const maxCellW = Math.floor(availW / lvl.cols) - 5;
+      const maxCellH = Math.floor(availH / lvl.rows) - 5;
+      const cellSize = Math.max(38, Math.min(76, maxCellW, maxCellH));
+
+      document.documentElement.style.setProperty('--cell-size', `${cellSize}px`);
+    }
+
+    function renderMazeCells() {
+      const lvl = LEVELS_DATA[gameState.currentLevelIdx];
+      const gridEl = document.getElementById('maze-grid');
+      gridEl.style.gridTemplateColumns = `repeat(${lvl.cols}, var(--cell-size))`;
+      gridEl.innerHTML = '';
+
+      for (let r = 0; r < lvl.rows; r++) {
+        for (let c = 0; c < lvl.cols; c++) {
+          const cellDiv = document.createElement('div');
+          cellDiv.className = 'maze-cell';
+          cellDiv.id = `cell-${r}-${c}`;
+
+          const val = gameState.grid[r][c];
+          const isStart = (r === lvl.start.r && c === lvl.start.c);
+          const isHome = (r === lvl.home.r && c === lvl.home.c);
+
+          if (isHome) {
+            cellDiv.classList.add('cell-home');
+            cellDiv.innerHTML = `<div class="cell-item-svg">${SVG_ASSETS.house}</div>`;
+          } else if (val === 1) {
+            cellDiv.classList.add('cell-wall');
+            cellDiv.innerHTML = `<div class="cell-item-svg">${SVG_ASSETS.tree}</div>`;
+          } else if (val === 2) {
+            cellDiv.classList.add('cell-rock');
+            cellDiv.innerHTML = `<div class="cell-item-svg">${SVG_ASSETS.rock}</div>`;
+          } else {
+            cellDiv.classList.add(isStart ? 'cell-start' : 'cell-path');
+            if (val === 3) {
+              cellDiv.innerHTML = `<div class="cell-item-svg carrot-float">${SVG_ASSETS.carrot}</div>`;
+            }
+          }
+
+          // Tandai kotak bantuan jika aktif
+          if (gameState.hintCell && gameState.hintCell.r === r && gameState.hintCell.c === c) {
+            cellDiv.classList.add('cell-hint');
+            cellDiv.innerHTML += `<div class="hint-arrow-overlay">${gameState.hintArrow}</div>`;
+          }
+
+          gridEl.appendChild(cellDiv);
+        }
+      }
+
+      // Tambahkan Pion Kiko di atas grid
+      const pawn = document.createElement('div');
+      pawn.id = 'kiko-pawn';
+      pawn.className = 'kiko-pawn';
+      pawn.innerHTML = `<div class="kiko-inner" id="kiko-inner">${SVG_ASSETS.kiko}</div>`;
+      gridEl.appendChild(pawn);
+
+      computeResponsiveCellSize();
+      positionKikoPawn(false);
+    }
+
+    function positionKikoPawn(animateHop = true) {
+      const pawn = document.getElementById('kiko-pawn');
+      const inner = document.getElementById('kiko-inner');
+      const targetCell = document.getElementById(`cell-${gameState.kikoPos.r}-${gameState.kikoPos.c}`);
+      if (!pawn || !targetCell) return;
+
+      const x = targetCell.offsetLeft;
+      const y = targetCell.offsetTop;
+      pawn.style.transform = `translate(${x}px, ${y}px)`;
+
+      // Arah hadap Kiko
+      if (inner) {
+        const flipX = gameState.facing === 'LEFT' ? -1 : 1;
+        inner.style.transform = `scaleX(${flipX})`;
+        if (animateHop) {
+          inner.classList.remove('kiko-hop');
+          void inner.offsetWidth; // trigger reflow
+          inner.classList.add('kiko-hop');
+        }
+      }
+    }
+
+    /* ========================================================================
+       8. LOGIKA PERGERAKAN, KARTU ARAH & EKSEKUSI URUTAN
+       ======================================================================== */
+    function handleDirectionInput(dirKey) {
+      if (gameState.isExecuting) return;
+      const lvl = LEVELS_DATA[gameState.currentLevelIdx];
+
+      if (lvl.mode === 'DIRECT') {
+        // Level Mudah: langsung melangkah 1 kotak
+        attemptSingleMove(dirKey);
+      } else {
+        // Level Sedang & Sulit: masukkan ke antrean kartu instruksi
+        if (gameState.sequence.length >= lvl.maxQueue) {
+          soundManager.playBump();
+          setSpeech("🃏", `Kartu sudah penuh (${lvl.maxQueue} kartu). Tekan JALANKAN KIKO ya!`);
+          return;
+        }
+        soundManager.playClick();
+        gameState.sequence.push(dirKey);
+        renderSequenceUI();
+        setSpeech("✨", `Kartu ${DIR_META[dirKey].label} ditambahkan! Susun lagi atau tekan JALANKAN.`);
+      }
+    }
+
+    function undoSequenceCard() {
+      if (gameState.isExecuting || gameState.sequence.length === 0) return;
+      soundManager.playClick();
+      gameState.sequence.pop();
+      renderSequenceUI();
+      setSpeech("🧹", "Satu kartu dihapus. Ayo pilih kartu arah yang tepat!");
+    }
+
+    function clearSequence() {
+      if (gameState.isExecuting || gameState.sequence.length === 0) return;
+      soundManager.playClick();
+      gameState.sequence = [];
+      renderSequenceUI();
+      setSpeech("🔄", "Urutan kartu dikosongkan. Yuk susun dari awal!");
+    }
+
+    function renderSequenceUI() {
+      const lvl = LEVELS_DATA[gameState.currentLevelIdx];
+      if (lvl.mode === 'DIRECT') return;
+
+      const slotsEl = document.getElementById('sequence-slots');
+      const labelEl = document.getElementById('sequence-mode-label');
+      const btnRun = document.getElementById('btn-run-seq');
+      const btnUndo = document.getElementById('btn-undo-seq');
+      const btnClear = document.getElementById('btn-clear-seq');
+
+      labelEl.textContent = `🃏 URUTAN KARTU ARAH (${gameState.sequence.length}/${lvl.maxQueue})`;
+
+      if (gameState.sequence.length === 0) {
+        slotsEl.innerHTML = `<span style="color: #8d6e63; font-size: 0.85rem; font-weight: 600;">Pilih kartu arah di bawah...</span>`;
+      } else {
+        slotsEl.innerHTML = gameState.sequence.map((dir, i) => {
+          const m = DIR_META[dir];
+          return `<span class="seq-chip" id="seq-chip-${i}" style="background:${m.color}">${i + 1}. ${m.arrow} ${m.label}</span>`;
+        }).join('');
+      }
+
+      const hasItems = gameState.sequence.length > 0;
+      btnRun.disabled = !hasItems || gameState.isExecuting;
+      btnUndo.disabled = !hasItems || gameState.isExecuting;
+      btnClear.disabled = !hasItems || gameState.isExecuting;
+    }
+
+    async function runSequence() {
+      if (gameState.isExecuting || gameState.sequence.length === 0) return;
+      gameState.isExecuting = true;
+      setDirectionButtonsDisabled(true);
+      renderSequenceUI();
+
+      for (let i = 0; i < gameState.sequence.length; i++) {
+        // Highlight kartu yang sedang dijalankan
+        document.querySelectorAll('.seq-chip').forEach(c => c.classList.remove('active-step'));
+        const activeChip = document.getElementById(`seq-chip-${i}`);
+        if (activeChip) activeChip.classList.add('active-step');
+
+        const result = attemptSingleMove(gameState.sequence[i]);
+        await sleep(420);
+
+        if (result === 'WIN') {
+          gameState.isExecuting = false;
+          setDirectionButtonsDisabled(false);
+          return;
+        }
+        if (result === 'BLOCKED') {
+          // Berhenti dengan ramah agar anak bisa memperbaiki kartu (debugging)
+          setSpeech("💡", "Ups, jalannya tertutup! Yuk perbaiki urutan kartumu dan coba lagi!");
+          break;
+        }
+      }
+
+      // Bersihkan urutan setelah selesai dieksekusi
+      gameState.sequence = [];
+      gameState.isExecuting = false;
+      setDirectionButtonsDisabled(false);
+      renderSequenceUI();
+    }
+
+    function attemptSingleMove(dirKey) {
+      const lvl = LEVELS_DATA[gameState.currentLevelIdx];
+      const meta = DIR_META[dirKey];
+
+      if (dirKey === 'LEFT' || dirKey === 'RIGHT') {
+        gameState.facing = dirKey;
+      }
+
+      const nextR = gameState.kikoPos.r + meta.dr;
+      const nextC = gameState.kikoPos.c + meta.dc;
+
+      // Cek batas papan & rintangan (1 = Pohon/Dinding, 2 = Batu)
+      if (
+        nextR < 0 || nextR >= lvl.rows ||
+        nextC < 0 || nextC >= lvl.cols ||
+        gameState.grid[nextR][nextC] === 1 ||
+        gameState.grid[nextR][nextC] === 2
+      ) {
+        soundManager.playBump();
+        triggerBumpAnimation();
+        const isRock = (
+          nextR >= 0 && nextR < lvl.rows &&
+          nextC >= 0 && nextC < lvl.cols &&
+          gameState.grid[nextR][nextC] === 2
+        );
+        setSpeech("🙈", isRock
+          ? "Ups, ada batu besar! Yuk cari jalan lain yang aman!"
+          : "Ups, jalannya tertutup! Coba pilih arah lain ya!"
+        );
+        return 'BLOCKED';
+      }
+
+      // Langkah valid!
+      gameState.kikoPos = { r: nextR, c: nextC };
+      gameState.steps++;
+      gameState.hintCell = null;
+      soundManager.playHop();
+
+      // Cek apakah ada wortel di kotak baru
+      if (gameState.grid[nextR][nextC] === 3) {
+        gameState.grid[nextR][nextC] = 0;
+        gameState.carrotsCollected++;
+        soundManager.playCarrot();
+        setSpeech("🥕", `Hore! Kiko dapat wortel segar! (${gameState.carrotsCollected}/${gameState.totalCarrots})`);
+      } else {
+        const praises = [
+          "Bagus sekali! Kiko maju dengan lancar!",
+          "Hebat! Terus perhatikan jalan menuju rumah!",
+          "Pintar! Langkahmu tepat sekali!",
+          "Asyik! Rumah Kiko semakin dekat!"
+        ];
+        setSpeech("🐰", praises[gameState.steps % praises.length]);
+      }
+
+      renderMazeCells();
+      updateHUD();
+
+      // Cek apakah Kiko sampai di Rumah
+      if (nextR === lvl.home.r && nextC === lvl.home.c) {
+        handleLevelComplete();
+        return 'WIN';
+      }
+
+      // Auto-hint lembut pada Level Mudah
+      if (lvl.autoGuide) {
+        computeNextHint(true);
+      }
+
+      return 'MOVED';
+    }
+
+    function triggerBumpAnimation() {
+      positionKikoPawn(false);
+      const inner = document.getElementById('kiko-inner');
+      if (inner) {
+        inner.classList.remove('kiko-bump');
+        void inner.offsetWidth;
+        inner.classList.add('kiko-bump');
+      }
+    }
+
+    function setDirectionButtonsDisabled(disabled) {
+      ['btn-dir-up', 'btn-dir-down', 'btn-dir-left', 'btn-dir-right', 'btn-hint'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = disabled;
+      });
+    }
+
+    /* ========================================================================
+       9. SISTEM BANTUAN / HINT PINTAR (BFS PATHFINDER RAMAH ANAK)
+       ======================================================================== */
+    function triggerHint() {
+      if (gameState.isExecuting) return;
+      soundManager.playHint();
+      gameState.hintsUsed++;
+      computeNextHint(false);
+      updateHUD();
+    }
+
+    function computeNextHint(isSilentAuto = false) {
+      const lvl = LEVELS_DATA[gameState.currentLevelIdx];
+
+      // Cari target terdekat: jika masih ada wortel, prioritaskan wortel; jika tidak, menuju rumah
+      let target = lvl.home;
+      if (gameState.carrotsCollected < gameState.totalCarrots) {
+        for (let r = 0; r < lvl.rows; r++) {
+          for (let c = 0; c < lvl.cols; c++) {
+            if (gameState.grid[r][c] === 3) {
+              target = { r, c };
+              break;
+            }
+          }
+        }
+      }
+
+      const path = findShortestPath(gameState.kikoPos, target);
+      if (path && path.length > 1) {
+        const nextStep = path[1];
+        const dr = nextStep.r - gameState.kikoPos.r;
+        const dc = nextStep.c - gameState.kikoPos.c;
+
+        let dirName = "MAJU";
+        let arrow = "⬆️";
+        if (dr === -1) { dirName = "MAJU (ATAS)"; arrow = "⬆️"; }
+        else if (dr === 1) { dirName = "MUNDUR (BAWAH)"; arrow = "⬇️"; }
+        else if (dc === -1) { dirName = "BELOK KIRI"; arrow = "⬅️"; }
+        else if (dc === 1) { dirName = "BELOK KANAN"; arrow = "➡️"; }
+
+        gameState.hintCell = nextStep;
+        gameState.hintArrow = arrow;
+        renderMazeCells();
+
+        if (!isSilentAuto) {
+          setSpeech("💡", `Petunjuk: Coba lihat kotak bercahaya! Yuk Kiko ${dirName}!`);
+        }
+      }
+    }
+
+    function findShortestPath(start, goal) {
+      const lvl = LEVELS_DATA[gameState.currentLevelIdx];
+      const queue = [[start]];
+      const visited = new Set([`${start.r},${start.c}`]);
+
+      while (queue.length > 0) {
+        const path = queue.shift();
+        const curr = path[path.length - 1];
+
+        if (curr.r === goal.r && curr.c === goal.c) {
+          return path;
+        }
+
+        const dirs = [
+          { r: curr.r - 1, c: curr.c },
+          { r: curr.r + 1, c: curr.c },
+          { r: curr.r, c: curr.c - 1 },
+          { r: curr.r, c: curr.c + 1 }
+        ];
+
+        for (const nxt of dirs) {
+          const key = `${nxt.r},${nxt.c}`;
+          if (
+            nxt.r >= 0 && nxt.r < lvl.rows &&
+            nxt.c >= 0 && nxt.c < lvl.cols &&
+            !visited.has(key) &&
+            gameState.grid[nxt.r][nxt.c] !== 1 &&
+            gameState.grid[nxt.r][nxt.c] !== 2
+          ) {
+            visited.add(key);
+            queue.push([...path, nxt]);
+          }
+        }
+      }
+      return null;
+    }
+
+    /* ========================================================================
+       10. UPDATE HUD PROGRES & PERHITUNGAN BINTANG POSITIF
+       ======================================================================== */
+    function calculateCurrentStars() {
+      const lvl = LEVELS_DATA[gameState.currentLevelIdx];
+      // Anak selalu mendapatkan minimal 1-3 bintang apresiasi (tidak pernah 0 saat menang)
+      let stars = 3;
+      if (gameState.totalCarrots > 0 && gameState.carrotsCollected < gameState.totalCarrots) {
+        stars = 2;
+      } else if (gameState.steps > lvl.idealSteps + 6) {
+        stars = 2;
+      }
+      return stars;
+    }
+
+    function updateHUD() {
+      const lvl = LEVELS_DATA[gameState.currentLevelIdx];
+      document.getElementById('hud-steps').textContent = gameState.steps;
+      document.getElementById('hud-carrots').textContent = `${gameState.carrotsCollected}/${gameState.totalCarrots}`;
+      document.getElementById('hud-stars').textContent = calculateCurrentStars();
+
+      // Hitung persentase jarak menuju rumah
+      const maxDist = Math.abs(lvl.home.r - lvl.start.r) + Math.abs(lvl.home.c - lvl.start.c);
+      const currDist = Math.abs(lvl.home.r - gameState.kikoPos.r) + Math.abs(lvl.home.c - gameState.kikoPos.c);
+      const pct = Math.max(10, Math.min(100, Math.round(((maxDist - currDist) / maxDist) * 100)));
+      document.getElementById('home-progress-fill').style.width = `${pct}%`;
+    }
+
+    function setSpeech(emoji, text) {
+      document.getElementById('speech-emoji').textContent = emoji;
+      document.getElementById('speech-text').textContent = text;
+    }
+
+    function updateLevelStarsUI() {
+      for (let i = 0; i < 3; i++) {
+        const s = gameState.bestStars[i];
+        const starStr = '⭐'.repeat(s) + '☆'.repeat(3 - s);
+        const el = document.getElementById(`stars-lvl-${i}`);
+        if (el) el.textContent = `Bintang: ${starStr}`;
+      }
+    }
+
+    /* ========================================================================
+       11. KEMENANGAN & CONFETTI CERIA
+       ======================================================================== */
+    function handleLevelComplete() {
+      soundManager.playVictory();
+      spawnConfetti();
+
+      const earnedStars = calculateCurrentStars();
+      if (earnedStars > gameState.bestStars[gameState.currentLevelIdx]) {
+        gameState.bestStars[gameState.currentLevelIdx] = earnedStars;
+      }
+
+      document.getElementById('victory-stars-row').textContent = '⭐'.repeat(earnedStars);
+      document.getElementById('v-stat-steps').textContent = gameState.steps;
+      document.getElementById('v-stat-carrots').textContent = `${gameState.carrotsCollected}/${gameState.totalCarrots}`;
+      document.getElementById('v-stat-stars').textContent = `${earnedStars} Bintang`;
+
+      const praises = [
+        "Petualanganmu luar biasa! Kiko sangat senang bisa pulang ke rumah!",
+        "Kamu berhasil menemukan jalan! Hebat sekali anak pintar!",
+        "Terima kasih sudah membantu Kiko! Ayo lanjut ke petualangan berikutnya!"
+      ];
+      document.getElementById('victory-submessage').textContent = praises[gameState.currentLevelIdx % praises.length];
+
+      const nextBtn = document.getElementById('btn-next-level');
+      nextBtn.textContent = gameState.currentLevelIdx < LEVELS_DATA.length - 1
+        ? "➡ LEVEL BERIKUTNYA"
+        : "🔁 ULANG DARI LEVEL 1";
+
+      setTimeout(() => {
+        openModal('modal-victory');
+      }, 350);
+    }
+
+    function spawnConfetti() {
+      const colors = ['#ff7b00', '#ffd166', '#52b788', '#3a86ff', '#ef476f'];
+      for (let i = 0; i < 42; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = `${1.8 + Math.random() * 1.8}s`;
+        piece.style.animationDelay = `${Math.random() * 0.3}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3800);
+      }
+    }
+
+    /* ========================================================================
+       12. DUKUNGAN KEYBOARD & UTILITAS
+       ======================================================================== */
+    function handleKeyDown(e) {
+      // Pintasan global Fullscreen (F)
+      if (e.key === 'f' || e.key === 'F') {
+        toggleFullScreen();
+        return;
+      }
+
+      const isGameActive = document.getElementById('screen-game').classList.contains('active');
+      if (!isGameActive) return;
+
+      // Tutup modal jika Escape ditekan
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+        return;
+      }
+
+      // Jika ada modal terbuka, abaikan input gerak
+      if (document.querySelector('.modal-backdrop.open')) return;
+
+      switch (e.key) {
+        case 'ArrowUp':
+          e.preventDefault();
+          handleDirectionInput('UP');
+          break;
+        case 'ArrowDown':
+          e.preventDefault();
+          handleDirectionInput('DOWN');
+          break;
+        case 'ArrowLeft':
+          e.preventDefault();
+          handleDirectionInput('LEFT');
+          break;
+        case 'ArrowRight':
+          e.preventDefault();
+          handleDirectionInput('RIGHT');
+          break;
+        case 'Enter':
+          e.preventDefault();
+          if (LEVELS_DATA[gameState.currentLevelIdx].mode === 'SEQUENCE') {
+            runSequence();
+          }
+          break;
+        case ' ':
+          e.preventDefault();
+          openModal('modal-pause');
+          break;
+        case 'r':
+        case 'R':
+          resetCurrentLevel();
+          break;
+        case 'h':
+        case 'H':
+          triggerHint();
+          break;
+      }
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+  </script>
+</body>
+</html>
